@@ -1,5 +1,7 @@
+
 {
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://devx-backend-byh5.onrender.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
