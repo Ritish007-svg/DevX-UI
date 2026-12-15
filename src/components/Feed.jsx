@@ -36,6 +36,9 @@ const STATUS_MAP = {
   const handleSend = async (status, userId) => {
     // NEW: decide direction + vibe before removing the card
     const decision = status.toLowerCase().includes("ignor") ? "ignored" : "interested";
+    // Buttons send "Interested"/"Ignore", swipes send "interested"/"ignored":
+    // normalise so the URL always gets a valid backend status
+    const apiStatus = STATUS_MAP[decision];
     const user = feed.find((u) => u._id === userId);
     setExitDir(decision);
    setFeedback({ id: userId, name: user?.firstName, decision });
@@ -44,7 +47,7 @@ const STATUS_MAP = {
     dispatch(removeUserFromFeed(userId));
     const request = axios
       .post(
-        BASE_URL + "/request/send/" +  STATUS_MAP[status] + "/" + userId,
+        BASE_URL + "/request/send/" + apiStatus + "/" + userId,
         {},
         { withCredentials: true }
       )
