@@ -1,6 +1,8 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+// ADDED: lets us send the visitor to another page (use "react-router" instead if your other files import from there)
+import { useNavigate } from "react-router-dom";
 import BASE_URL from "../utils/constants";
 import getAvatar, { getDefaultAvatar } from "../utils/getAvatar";
 import { addRequests, removeRequests } from "../utils/requestSlice";
@@ -17,6 +19,8 @@ const getSkills = (skills) => {
 
 const Requests = () => {
   const dispatch = useDispatch();
+  // ADDED: the function that moves the visitor to another page
+  const navigate = useNavigate();
   const requests = useSelector((store) => store.requests);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
@@ -31,11 +35,17 @@ const Requests = () => {
         dispatch(addRequests(res.data.data ?? []));
       } catch (err) {
         console.log(err.response?.status, err.response?.data || err.message);
+        // ADDED: 400 or 401 means the login cookie is missing or expired, so send them to the login page instead of showing an error
+        if (err.response?.status === 400 || err.response?.status === 401) {
+          navigate("/login");
+          return;
+        }
         setError("Could not load requests.");
       }
     };
     fetchRequests();
-  }, [requests, dispatch]);
+    // CHANGED: navigate added to the list, because the effect now uses it
+  }, [requests, dispatch, navigate]);
 
   // status: "accepted" | "rejected"
   const reviewRequest = async (status, requestId) => {
